@@ -47,18 +47,58 @@ No changes to `OrdersController`, `CreateOrderDto`, or `OrdersService`.
 
 ## Database Schema
 
+**Normalized status enum:** `CREATED | PICKED_UP | IN_TRANSIT | OUT_FOR_DELIVERY | DELIVERED | CANCELLED | FAILED`
+
 ### orders
-Stores every shipment with full audit trail: internal UUID, caller `order_id` (unique), courier partner, courier IDs, AWB, normalized status, request/response JSONB, and `last_error` for failed reconciliations.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | UUID PK | Internal order ID |
+| `order_id` | VARCHAR UNIQUE | Caller idempotency key |
+| `courier_partner` | VARCHAR | e.g. `urbanebolt`, `mock` |
+| `courier_order_id` | VARCHAR | Partner shipment ID |
+| `awb_number` | VARCHAR | Tracking / AWB number |
+| `status` | ENUM | Normalized shipment status |
+| `request_payload` | JSONB | Payload sent to courier (audit) |
+| `response_payload` | JSONB | Response from courier (audit) |
+| `last_error` | JSONB | Failure details for reconciliation |
+| `created_at`, `updated_at` | TIMESTAMPTZ | Timestamps |
 
 ### tracking_history (append-only)
-One row per status event. Never updated — only inserted when tracking is fetched or status changes.
 
-### batches / batch_items
-Bulk jobs track per-order outcomes. `batch_items.status` is `PENDING | SUCCESS | FAILED` with optional `result` or `error` JSON.
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | UUID PK | |
+| `order_id` | UUID FK → orders.id | |
+| `status` | ENUM | Status at this event |
+| `raw_payload` | JSONB | Courier raw tracking response |
+| `recorded_at` | TIMESTAMPTZ | Event timestamp |
+
+Rows are never updated — only inserted on create, track, or cancel.
+
+### batches
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | UUID PK | `batch_id` returned to client |
+| `status` | ENUM | `PENDING \| PROCESSING \| COMPLETED \| PARTIAL_FAILURE` |
+| `total_count` | INT | Orders in batch |
+| `success_count`, `failure_count` | INT | Aggregated outcomes |
+| `created_at`, `updated_at` | TIMESTAMPTZ | |
+
+### batch_items
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `batch_id` | UUID FK | Parent batch |
+| `order_id` | VARCHAR | Caller order key |
+| `internal_order_id` | UUID FK nullable | Link to `orders.id` on success |
+| `status` | ENUM | `PENDING \| SUCCESS \| FAILED` |
+| `result`, `error` | JSONB | Per-order outcome |
 
 ## Bulk Processing
 
-**Choice:** Async in-process processing with `p-limit` concurrency.
+**Choice:** Async in-process processing with a configurable concurrency limit (`BULK_CONCURRENCY`, default 10).
 
 1. `POST /orders/bulk` creates batch + items, returns `202` with `batch_id`.
 2. Background `processBatch()` runs concurrently (default 10 parallel).
@@ -100,7 +140,7 @@ All errors use a single shape:
 
 ## UrbaneBolt Integration
 
-Mapped from UAT API (`sample_apis.md`):
+Mapped from UrbaneBolt UAT API:
 - Auth: `POST /api/v1/auth/getToken/`
 - Create: `POST /api/v1/services/manifest/` (array payload)
 - Track: `GET /api/v1/services/tracking-pub/?awb=`
