@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Multi-Courier Integration Platform",
+    "description": "Unified courier-agnostic API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "orderId", "value": "ORD-001" },
+    { "key": "batchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Order (Mock)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"mock\",\n  \"order_id\": \"{{orderId}}\",\n  \"payment_mode\": \"PREPAID\",\n  \"pickup_address\": {\n    \"name\": \"Warehouse\",\n    \"phone\": \"9876543210\",\n    \"address_line1\": \"123 Industrial Area\",\n    \"city\": \"Gurgaon\",\n    \"state\": \"Haryana\",\n    \"pincode\": \"122001\"\n  },\n  \"delivery_address\": {\n    \"name\": \"Customer\",\n    \"phone\": \"9123456789\",\n    \"address_line1\": \"456 Main Street\",\n    \"city\": \"Delhi\",\n    \"state\": \"Delhi\",\n    \"pincode\": \"110001\"\n  },\n  \"package\": {\n    \"weight_kg\": 1.5,\n    \"description\": \"Books\",\n    \"dimensions\": { \"length_cm\": 20, \"width_cm\": 15, \"height_cm\": 10 }\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "Bulk Create Orders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.batch_id) pm.collectionVariables.set('batchId', json.batch_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders/bulk",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    {\n      \"courier_partner\": \"mock\",\n      \"order_id\": \"BULK-001\",\n      \"payment_mode\": \"PREPAID\",\n      \"pickup_address\": { \"name\": \"WH\", \"phone\": \"9876543210\", \"address_line1\": \"Addr 1\", \"city\": \"Gurgaon\", \"state\": \"HR\", \"pincode\": \"122001\" },\n      \"delivery_address\": { \"name\": \"Cust\", \"phone\": \"9123456789\", \"address_line1\": \"Addr 2\", \"city\": \"Delhi\", \"state\": \"DL\", \"pincode\": \"110001\" },\n      \"package\": { \"weight_kg\": 1, \"description\": \"Item\" }\n    },\n    {\n      \"courier_partner\": \"mock\",\n      \"order_id\": \"BULK-002\",\n      \"payment_mode\": \"COD\",\n      \"cod_amount\": 500,\n      \"pickup_address\": { \"name\": \"WH\", \"phone\": \"9876543210\", \"address_line1\": \"Addr 1\", \"city\": \"Gurgaon\", \"state\": \"HR\", \"pincode\": \"122001\" },\n      \"delivery_address\": { \"name\": \"Cust\", \"phone\": \"9123456789\", \"address_line1\": \"Addr 2\", \"city\": \"Delhi\", \"state\": \"DL\", \"pincode\": \"110001\" },\n      \"package\": { \"weight_kg\": 2, \"description\": \"Item 2\" }\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Batch Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/batches/{{batchId}}"
+      }
+    },
+    {
+      "name": "Track Order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/track"
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"mock\",\n  \"reason\": \"Customer request\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Order (UrbaneBolt)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"urbanebolt\",\n  \"order_id\": \"UB-ORD-001\",\n  \"payment_mode\": \"COD\",\n  \"cod_amount\": 100,\n  \"pickup_address\": {\n    \"name\": \"Shipper\",\n    \"phone\": \"9425018023\",\n    \"address_line1\": \"Industrial Area Govindpura\",\n    \"city\": \"Gurgaon\",\n    \"state\": \"Haryana\",\n    \"pincode\": \"122017\"\n  },\n  \"delivery_address\": {\n    \"name\": \"Consignee\",\n    \"phone\": \"8320226438\",\n    \"address_line1\": \"Om Nagar Society\",\n    \"city\": \"Gurgaon\",\n    \"state\": \"Haryana\",\n    \"pincode\": \"122001\"\n  },\n  \"package\": {\n    \"weight_kg\": 1.1,\n    \"description\": \"BOOKS\",\n    \"dimensions\": { \"length_cm\": 12, \"width_cm\": 10, \"height_cm\": 10 }\n  }\n}"
+        }
+      }
+    }
+  ]
+}
