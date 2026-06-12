@@ -13,6 +13,7 @@ const STATUS_ALIASES: Record<string, ShipmentStatus> = {
   delivered: ShipmentStatus.DELIVERED,
   cancelled: ShipmentStatus.CANCELLED,
   canceled: ShipmentStatus.CANCELLED,
+  returned: ShipmentStatus.CANCELLED,
   failed: ShipmentStatus.FAILED,
   rto: ShipmentStatus.FAILED,
   undelivered: ShipmentStatus.FAILED,

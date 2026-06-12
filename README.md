@@ -204,3 +204,4 @@ src/
 |------------|--------|
 | `mock` | Fully functional (dev/test) |
 | `urbanebolt` | Wired to UAT API (requires credentials) |
+| `delhivery` | Wired to staging API (requires API token + client config) |

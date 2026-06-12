@@ -26,6 +26,17 @@ import courierConfig from './courier.config';
         URBANEBOLT_USERNAME: Joi.string().allow('').default(''),
         URBANEBOLT_PASSWORD: Joi.string().allow('').default(''),
         URBANEBOLT_TIMEOUT_MS: Joi.number().default(10000),
+        DELHIVERY_BASE_URL: Joi.string()
+          .default('https://staging-express.delhivery.com'),
+        DELHIVERY_API_TOKEN: Joi.string().allow('').default(''),
+        DELHIVERY_CLIENT_NAME: Joi.string().allow('').default(''),
+        DELHIVERY_PICKUP_LOCATION: Joi.string().allow('').default(''),
+        DELHIVERY_SHIPPING_MODE: Joi.string()
+          .valid('Surface', 'Express')
+          .default('Surface'),
+        DELHIVERY_SELLER_GST_TIN: Joi.string().allow('').default(''),
+        DELHIVERY_HSN_CODE: Joi.string().default('6109'),
+        DELHIVERY_TIMEOUT_MS: Joi.number().default(10000),
       }),
     }),
   ],

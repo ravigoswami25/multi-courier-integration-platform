@@ -79,6 +79,18 @@
       }
     },
     {
+      "name": "Create Order (Delhivery)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courier_partner\": \"delhivery\",\n  \"order_id\": \"DLV-ORD-001\",\n  \"payment_mode\": \"PREPAID\",\n  \"pickup_address\": {\n    \"name\": \"Warehouse\",\n    \"phone\": \"9876543210\",\n    \"address_line1\": \"123 Industrial Area\",\n    \"city\": \"Gurgaon\",\n    \"state\": \"Haryana\",\n    \"pincode\": \"122001\"\n  },\n  \"delivery_address\": {\n    \"name\": \"Customer\",\n    \"phone\": \"9123456789\",\n    \"address_line1\": \"456 Main Street\",\n    \"city\": \"Delhi\",\n    \"state\": \"Delhi\",\n    \"pincode\": \"110001\"\n  },\n  \"package\": {\n    \"weight_kg\": 1.5,\n    \"description\": \"Books\",\n    \"dimensions\": { \"length_cm\": 20, \"width_cm\": 15, \"height_cm\": 10 }\n  }\n}"
+        }
+      }
+    },
+    {
       "name": "Create Order (UrbaneBolt)",
       "request": {
         "method": "POST",
